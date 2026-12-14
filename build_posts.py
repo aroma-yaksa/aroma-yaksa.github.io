@@ -108,13 +108,27 @@ def main(folder):
         (posts_dir / (pid + ".html")).write_text(page, encoding="utf-8")
         made.append((iso, pid, title))
     made.sort(reverse=True)
-    # 글 목록 (index.html에 끼워 넣을 HTML 조각)
+    # 글 목록·사이트맵은 배치가 아니라 posts/ 전체 기준으로 만든다
+    dates = {}
+    df = root / "dates.txt"
+    if df.exists():
+        for line in df.read_text(encoding="utf-8").split("\n"):
+            parts = line.split()
+            if len(parts) == 2:
+                dates[parts[0]] = parts[1]
+    all_posts = []
+    for pf in posts_dir.glob("*.html"):
+        pid = pf.stem
+        m = re.search(r"<h1>(.*?)</h1>", pf.read_text(encoding="utf-8"), re.S)
+        t = html.unescape(m.group(1).strip()) if m else pid
+        all_posts.append((dates.get(pid, str(date.today())), pid, t))
+    all_posts.sort(reverse=True)
     items = "\n".join(
         '<li><a href="posts/%s.html">%s</a><span class="d">%s</span></li>' % (pid, html.escape(t), iso)
-        for iso, pid, t in made)
+        for iso, pid, t in all_posts)
     (root / "_list_fragment.html").write_text(items, encoding="utf-8")
     # sitemap
-    urls = [SITE + "/"] + [SITE + "/posts/%s.html" % pid for _, pid, _ in made]
+    urls = [SITE + "/"] + [SITE + "/posts/%s.html" % pid for _, pid, _ in all_posts]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     sm += "\n".join("<url><loc>%s</loc></url>" % u for u in urls) + "\n</urlset>\n"
     (root / "sitemap.xml").write_text(sm, encoding="utf-8")

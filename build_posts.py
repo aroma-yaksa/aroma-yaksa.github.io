@@ -6,7 +6,7 @@ from pathlib import Path
 from datetime import date
 
 SITE = "https://aroma-yaksa.github.io"
-PRODUCT_WORDS = ["EF2001", "EF-2001", "테라데일리", "테라3000", "테라 3000", "프로핏", "투윅스", "맘스아로마"]
+PRODUCT_WORDS = ["테라데일리", "테라3000", "테라 3000", "프로핏", "투윅스", "맘스아로마"]
 
 PAGE = """<!DOCTYPE html>
 <html lang="ko">
